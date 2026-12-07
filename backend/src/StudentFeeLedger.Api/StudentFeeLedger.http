@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:8080
+@branchId = 00000000-0000-0000-0000-000000000001
+@programId = 00000000-0000-0000-0000-000000000002
+@courseId = 00000000-0000-0000-0000-000000000003
+@studentId = 00000000-0000-0000-0000-000000000004
+@paymentId = 00000000-0000-0000-0000-000000000005
+
+### Health
+GET {{baseUrl}}/health
+
+### List branches
+GET {{baseUrl}}/branches
+
+### Create branch
+POST {{baseUrl}}/branches
+Content-Type: application/json
+
+{
+  "name": "Dhanmondi"
+}
+
+### List programs
+GET {{baseUrl}}/programs
+
+### Create program and courses
+POST {{baseUrl}}/programs
+Content-Type: application/json
+
+{
+  "name": "Web Development - Spring 2027",
+  "courses": [
+    { "name": "Frontend", "fee": 12000 },
+    { "name": "Backend", "fee": 18000 }
+  ]
+}
+
+### Update current course fee
+PATCH {{baseUrl}}/courses/{{courseId}}
+Content-Type: application/json
+
+{
+  "fee": 15000
+}
+
+### Enroll student
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+  "name": "A student",
+  "mobile": "01700000000",
+  "branchId": "{{branchId}}",
+  "programId": "{{programId}}",
+  "courseIds": ["{{courseId}}"],
+  "discountPercent": 15
+}
+
+### List students
+GET {{baseUrl}}/students?q=01700000000
+
+### Get student account
+GET {{baseUrl}}/students/{{studentId}}
+
+### Record payment
+POST {{baseUrl}}/students/{{studentId}}/payments
+Content-Type: application/json
+
+{
+  "branchId": "{{branchId}}",
+  "amount": 5000,
+  "receivedAt": null
+}
+
+### Reverse payment
+POST {{baseUrl}}/payments/{{paymentId}}/reversal
+Content-Type: application/json
+
+{
+  "reason": "Payment amount entered incorrectly"
+}
+
+### Get daily branch collections
+GET {{baseUrl}}/branches/{{branchId}}/collections?date=2026-12-02

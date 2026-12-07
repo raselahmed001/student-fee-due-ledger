@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Mvc;
+using StudentFeeLedger.Application.Contracts;
+using StudentFeeLedger.Application.Services;
+
+namespace StudentFeeLedger.Api.Controllers;
+
+/// <summary>Branch setup and daily collection report endpoints.</summary>
+[ApiController]
+[Route("branches")]
+[Produces("application/json")]
+public sealed class BranchesController(ILedgerService ledger) : ControllerBase
+{
+    /// <summary>Lists all configured branches.</summary>
+    [ProducesResponseType(typeof(IReadOnlyList<BranchResponse>), StatusCodes.Status200OK)]
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<BranchResponse>>> Get(CancellationToken cancellationToken) =>
+        Ok(await ledger.GetBranchesAsync(cancellationToken));
+
+    /// <summary>Creates a branch and assigns its receipt prefix.</summary>
+    [ProducesResponseType(typeof(BranchResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [HttpPost]
+    public async Task<ActionResult<BranchResponse>> Create(
+        CreateBranchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var branch = await ledger.CreateBranchAsync(request, cancellationToken);
+        return Created($"/branches/{branch.Id}", branch);
+    }
+
+    /// <summary>Returns payment and reversal totals for a branch and date.</summary>
+    [ProducesResponseType(typeof(CollectionResponse), StatusCodes.Status200OK)]
+    [HttpGet("{branchId:guid}/collections")]
+    public async Task<ActionResult<CollectionResponse>> GetCollection(
+        Guid branchId,
+        [FromQuery] DateOnly date,
+        CancellationToken cancellationToken) =>
+        Ok(await ledger.GetCollectionAsync(branchId, date, cancellationToken));
+}
