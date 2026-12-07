@@ -1,5 +1,5 @@
 import type { Collection } from '../domain/models'
-import { formatDate, formatDateOnly, formatMoney } from '../utils/formatters'
+import { formatCount, formatDateOnly, formatMoney, formatTime } from '../utils/formatters'
 
 export function CollectionsPage({
   date,
@@ -25,8 +25,8 @@ export function CollectionsPage({
         <>
           <div className="report-heading"><h3>{collection.branchName}</h3><span>{formatDateOnly(collection.date)} · বাংলাদেশ সময়</span></div>
           <div className="report-summary">
-            <div><span>মোট জমা</span><strong>{formatMoney(collection.paymentsReceived)}</strong><small>{collection.paymentCount}টি রসিদ</small></div>
-            <div><span>বাতিলের অঙ্ক</span><strong className="negative-money">− {formatMoney(collection.reversedAmount)}</strong><small>{collection.reversalCount}টি বাতিল</small></div>
+            <div><span>মোট জমা</span><strong>{formatMoney(collection.paymentsReceived)}</strong><small>{formatCount(collection.paymentCount)}টি রসিদ</small></div>
+            <div><span>বাতিলের অঙ্ক</span><strong className="negative-money">− {formatMoney(collection.reversedAmount)}</strong><small>{formatCount(collection.reversalCount)}টি বাতিল</small></div>
             <div className="net-card"><span>নিট আদায়</span><strong>{formatMoney(collection.netCollection)}</strong></div>
           </div>
           <div className="student-table-wrap report-table">
@@ -34,7 +34,7 @@ export function CollectionsPage({
               <tbody>{collection.entries.map((entry, index) => (
                 <tr key={`${entry.type}-${entry.receiptNumber}-${entry.occurredAt}-${index}`}>
                   <td><span className={entry.type === 'payment' ? 'type-payment' : 'type-reversal'}>{entry.type === 'payment' ? 'জমা' : 'বাতিল'}</span>{entry.reason && <small className="reason-label">{entry.reason}</small>}</td>
-                  <td>{entry.receiptNumber}</td><td>{entry.studentName}</td><td>{formatDate(entry.occurredAt)}</td><td className={entry.type === 'payment' ? '' : 'negative-money'}>{entry.type === 'payment' ? '+' : '−'} {formatMoney(entry.amount)}</td>
+                  <td>{entry.receiptNumber}</td><td>{entry.studentName}</td><td>{formatTime(entry.occurredAt)}</td><td className={entry.type === 'payment' ? '' : 'negative-money'}>{entry.type === 'payment' ? '+' : '−'} {formatMoney(entry.amount)}</td>
                 </tr>
               ))}
               {collection.entries.length === 0 && <tr><td colSpan={5} className="empty-cell">এই দিনে কোনো লেনদেন নেই।</td></tr>}</tbody>

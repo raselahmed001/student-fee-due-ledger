@@ -6,7 +6,7 @@
 .brand strong, .brand small { display: block; }
 .brand strong { font-size: 15px; line-height: 1.3; }
 .brand small { font-size: 11px; color: #8994a7; margin-top: 2px; }
-.branch-picker { display: flex; align-items: center; gap: 12px; color: #748198; font-size: 12px; }
+.branch-picker { display: flex; flex-direction: row; align-items: center; gap: 12px; color: #748198; font-size: 12px; }
 .branch-picker select { min-width: 220px; }
 .workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); max-width: 1600px; margin: auto; }
 .sidebar { min-width: 0; min-height: calc(100vh - 78px); padding: 22px 14px; border-right: 1px solid #e8edf4; background: #fff; display: flex; flex-direction: column; }
@@ -19,7 +19,7 @@
 .sidebar-note { margin: auto 8px 0; padding-top: 20px; border-top: 1px solid #edf0f5; color: #64748b; font-size: 10px; line-height: 1.8; }
 .sidebar-note span { color: #9aa4b4; font-size: 9px; }
 main { max-width: 1380px; padding: 30px 28px 20px; margin: auto; }
-.welcome { padding: 27px 32px; border-radius: 18px; background: linear-gradient(112deg, #173f82, #2864b5 70%, #4f80c2); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 20px; box-shadow: 0 12px 28px #244f8822; }
+.welcome { padding: 27px 32px; border-radius: 18px; background: linear-gradient(112deg, #173f82, #2864b5 70%, #4f80c2); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 20px; box-shadow: 0 12px 28px #244f8822; margin-bottom: 18px; }
 .eyebrow { color: #8c9ab1; font-size: 10px; font-weight: 800; line-height: 1.4; letter-spacing: 1.25px; margin: 0 0 7px; }
 .welcome .eyebrow { color: #b6cbea; }
 .welcome h1 { margin: 0; color: #fff; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -.7px; }
@@ -160,13 +160,15 @@ input[type=checkbox] { width: 15px; height: 15px; }
 .course-option { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid #edf0f5; border-radius: 8px; margin: 7px 0; cursor: pointer; }
 .course-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .checkmark { width: 15px; height: 15px; flex: 0 0 15px; border: 1px solid #c8d1df; border-radius: 4px; }
-.course-option input:checked + .checkmark { border-color: #2860ad; background: #2860ad; box-shadow: inset 0 0 0 3px #fff; }
+.course-option input:checked + .checkmark { border-color: #2860ad; background: #2860ad; }
+.course-option input:checked + .checkmark::after { content: "✓"; display: block; color: #fff; font-size: 11px; line-height: 13px; text-align: center; }
+.course-option input:focus-visible + .checkmark { outline: 3px solid #7da3df; outline-offset: 2px; }
 .course-option-name { flex: 1; color: #4a5a72; font-weight: 550; }
 .course-option strong { color: #41526b; font-size: 11px; }
 .fee-preview { padding: 16px; border-radius: 10px; background: #f8fafd; }
 .preview-row { display: grid; grid-template-columns: 1fr 100px 100px 110px; gap: 10px; padding: 8px 0; border-bottom: 1px solid #edf0f5; color: #68758a; font-size: 11px; }
 .preview-row > :not(:first-child) { text-align: right; }
-.preview-total { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 9px 15px; padding-top: 13px; color: #727f92; font-size: 11px; }
+.preview-total { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 9px 15px; padding-top: 13px; color: #727f92; font-size: 11px; }
 .preview-total strong { color: #33445d; text-align: right; }
 .preview-total > :nth-last-child(2), .preview-total > :last-child { padding-top: 10px; border-top: 1px solid #dfe5ee; color: #243650; font-size: 13px; font-weight: 800; }
 .wide-button { width: 100%; margin-top: 20px; }
@@ -185,7 +187,9 @@ input[type=checkbox] { width: 15px; height: 15px; }
 .report-summary .net-card { border-color: #d7e6fb; background: #f0f6ff; }
 .report-summary .net-card strong { color: #2457a0; }
 .negative-money { color: #b15550 !important; }
-.report-table td { white-space: normal; }
+.report-table td:first-child { white-space: normal; }
+.report-table tbody tr, .report-table tbody tr:hover { cursor: default; background: transparent; }
+.student-list-panel td:first-child { white-space: normal; }
 .type-payment, .type-reversal { display: inline-block; padding: 4px 6px; border-radius: 5px; background: #eaf8f0; color: #28754e; font-size: 9px; font-weight: 750; }
 .type-reversal { background: #fff0ef; color: #ae5750; }
 .reason-label { max-width: 200px; white-space: normal; }
@@ -212,13 +216,14 @@ footer span { padding: 0 5px; color: #c5ccd6; }
   .branch-picker { width: 100%; align-items: flex-start; flex-direction: column; gap: 5px; }
   .branch-picker select { width: 100%; }
   .workspace { display: block; }
-  .sidebar { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(280px, 82vw); min-height: 0; padding: 20px 14px; box-shadow: 12px 0 35px #16243c22; transform: translateX(-105%); transition: transform .2s ease; }
-  .sidebar.open { transform: translateX(0); }
+  .sidebar { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(280px, 82vw); min-height: 0; padding: 20px 14px; transform: translateX(-105%); transition: transform .2s ease; }
+  .sidebar.open { transform: translateX(0); box-shadow: 12px 0 35px #16243c22; }
   .drawer-backdrop { position: fixed; z-index: 39; inset: 0; border: 0; background: #13223b66; }
   main { padding: 16px 13px 14px; }
   .welcome { align-items: flex-start; flex-direction: column; padding: 22px; gap: 16px; }
   .welcome-date { padding-left: 0; border-left: 0; }
   .toast { top: 12px; right: 12px; }
+  th, td { padding-right: 5px; padding-left: 5px; }
   .student-list-panel, .student-detail-panel, .payment-form, .payment-history, .collection-panel, .form-panel, .enrollment-panel { padding: 16px; }
   .content-grid { gap: 12px; }
   .setup-grid { grid-template-columns: 1fr; }
@@ -230,7 +235,6 @@ footer span { padding: 0 5px; color: #c5ccd6; }
   .summary-cards strong { font-size: 10px; }
   .breakdown-row { grid-template-columns: minmax(76px, 1.1fr) repeat(3, minmax(57px, 1fr)); gap: 3px; font-size: 9px; }
   .preview-row { grid-template-columns: 1fr auto auto auto; gap: 6px; font-size: 9px; }
-  .preview-total { grid-template-columns: 1fr auto; }
   .reverse-form { grid-template-columns: 1fr; padding-left: 0; }
   .report-filters { align-items: stretch; flex-direction: column; }
   .report-filters label { width: 100%; }

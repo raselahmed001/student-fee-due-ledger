@@ -51,18 +51,17 @@ export function StudentsPage({
         </div>
         <div className="student-table-wrap">
           <table>
-            <thead><tr><th>শিক্ষার্থী</th><th>প্রশিক্ষণ কর্মসূচি</th><th>প্রদেয়</th><th>জমা</th><th>বকেয়া</th></tr></thead>
+            <thead><tr><th>শিক্ষার্থী ও কর্মসূচি</th><th>প্রদেয়</th><th>জমা</th><th>বকেয়া</th></tr></thead>
             <tbody>
               {students.map((student) => (
                 <tr key={student.id} className={selectedStudent?.id === student.id ? 'selected-row' : ''} onClick={() => void onOpenStudent(student.id)}>
-                  <td><strong>{student.name}</strong><small>{student.mobile}</small></td>
-                  <td>{student.programName}</td>
+                  <td><strong>{student.name}</strong><small>{student.mobile}</small><small>{student.programName}</small></td>
                   <td>{formatMoney(student.totalPayable)}</td>
                   <td>{formatMoney(student.totalPaid)}</td>
                   <td><span className={student.due > 0 ? 'due-pill' : 'paid-pill'}>{formatMoney(student.due)}</span></td>
                 </tr>
               ))}
-              {students.length === 0 && <tr><td colSpan={5} className="empty-cell">{search ? 'এই অনুসন্ধানে কোনো শিক্ষার্থী পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।'}</td></tr>}
+              {students.length === 0 && <tr><td colSpan={4} className="empty-cell">{search ? 'এই অনুসন্ধানে কোনো শিক্ষার্থী পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।'}</td></tr>}
             </tbody>
           </table>
         </div>

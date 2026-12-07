@@ -32,13 +32,14 @@ export function EnrollmentPage({
   const [courseIds, setCourseIds] = useState<string[]>([])
   const [discountPercent, setDiscountPercent] = useState('0')
   const program = programs.find((item) => item.id === programId)
-  // Same course order as the server (by ID), so tied remainders are allocated the same way.
-  const pickedCourses = (program?.courses.filter((course) => courseIds.includes(course.id)) ?? [])
-    .sort((a, b) => a.id.localeCompare(b.id))
+  const pickedCourses = program?.courses.filter((course) => courseIds.includes(course.id)) ?? []
   const totalFee = pickedCourses.reduce((total, course) => total + course.fee, 0)
   const percent = Number(discountPercent)
   const discount = calculateDiscount(totalFee, percent)
-  const allocation = allocateDiscount(pickedCourses.map((course) => course.fee), discount)
+  // Allocate in the server's course order (by ID), so tied remainders go to the same course.
+  const byId = [...pickedCourses].sort((a, b) => a.id.localeCompare(b.id))
+  const shares = allocateDiscount(byId.map((course) => course.fee), discount)
+  const allocation = pickedCourses.map((course) => shares[byId.indexOf(course)] ?? 0)
 
   return (
     <form className="panel enrollment-panel" noValidate onSubmit={(event: FormEvent) => {
@@ -83,7 +84,7 @@ export function EnrollmentPage({
       <div className="fee-preview">
         <div className="section-title"><h3>ভর্তির হিসাব</h3><span>কোর্স অনুযায়ী হিসাব</span></div>
         {pickedCourses.map((course, index) => (
-          <div className="preview-row" key={course.id}><span>{course.name}</span><span>{formatMoney(course.fee)}</span><span className="discount-text">− {formatMoney(allocation[index] ?? 0)}</span><strong>{formatMoney(course.fee - (allocation[index] ?? 0))}</strong></div>
+          <div className="preview-row" key={course.id}><span>{course.name}</span><span>{formatMoney(course.fee)}</span><span className="discount-text">− {formatMoney(allocation[index])}</span><strong>{formatMoney(course.fee - allocation[index])}</strong></div>
         ))}
         <div className="preview-total"><span>মোট ফি</span><strong>{formatMoney(totalFee)}</strong><span>ছাড়</span><strong className="discount-text">− {formatMoney(discount)}</strong><span>সর্বমোট প্রদেয়</span><strong>{formatMoney(totalFee - discount)}</strong></div>
       </div>

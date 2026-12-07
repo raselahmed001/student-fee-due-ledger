@@ -17,6 +17,10 @@ export function formatDate(value: string) {
   return bangladeshDateTime.format(new Date(value))
 }
 
+export function formatTime(value: string) {
+  return new Intl.DateTimeFormat('bn-BD', { timeStyle: 'short', timeZone: 'Asia/Dhaka' }).format(new Date(value))
+}
+
 export function formatDateOnly(value: string) {
   const [year, month, day] = value.split('-').map(Number)
   return new Intl.DateTimeFormat('bn-BD', {
