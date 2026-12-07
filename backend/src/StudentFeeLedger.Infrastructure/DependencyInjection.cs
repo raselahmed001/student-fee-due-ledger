@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using StackExchange.Redis;
 using StudentFeeLedger.Application.Services;
 using StudentFeeLedger.Infrastructure.Persistence;
 using StudentFeeLedger.Infrastructure.Services;
@@ -24,7 +25,13 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(LimitPoolSize(postgresConnection)));
         services.AddStackExchangeRedisCache(options =>
         {
-            options.Configuration = redisConnection;
+            // Redis is only a cache, so give up quickly when it is unreachable.
+            var redis = ConfigurationOptions.Parse(redisConnection);
+            redis.AbortOnConnectFail = false;
+            redis.ConnectTimeout = 1000;
+            redis.AsyncTimeout = 1000;
+            redis.BacklogPolicy = BacklogPolicy.FailFast;
+            options.ConfigurationOptions = redis;
             options.InstanceName = "StudentFeeLedger:";
         });
         services.AddScoped<ILedgerService, StudentFeeLedgerService>();

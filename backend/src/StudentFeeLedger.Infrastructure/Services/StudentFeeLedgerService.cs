@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using StudentFeeLedger.Application.Contracts;
 using StudentFeeLedger.Application.Services;
@@ -10,7 +11,10 @@ using StudentFeeLedger.Infrastructure.Persistence;
 
 namespace StudentFeeLedger.Infrastructure.Services;
 
-public sealed class StudentFeeLedgerService(AppDbContext db, IDistributedCache cache) : ILedgerService
+public sealed class StudentFeeLedgerService(
+    AppDbContext db,
+    IDistributedCache cache,
+    ILogger<StudentFeeLedgerService> logger) : ILedgerService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -33,7 +37,7 @@ public sealed class StudentFeeLedgerService(AppDbContext db, IDistributedCache c
             throw new LedgerException(422, "সর্বোচ্চ ৯৯টি শাখার রসিদ-সংকেত বরাদ্দ করা সম্ভব।");
         }
 
-        await cache.RemoveAsync("branches", ct);
+        await InvalidateAsync("branches");
         return new BranchResponse(branch.Id, branch.Name, branch.BranchCode);
     }
 
@@ -56,7 +60,7 @@ public sealed class StudentFeeLedgerService(AppDbContext db, IDistributedCache c
         var program = new TrainingProgram { Id = Guid.NewGuid(), Name = validated.Name, Courses = courses };
         db.Programs.Add(program);
         await db.SaveChangesAsync(ct);
-        await cache.RemoveAsync("programs", ct);
+        await InvalidateAsync("programs");
         return new ProgramResponse(program.Id, program.Name,
             courses.Select(x => new CourseResponse(x.Id, x.Name, x.Fee)).ToList());
     }
@@ -87,7 +91,7 @@ public sealed class StudentFeeLedgerService(AppDbContext db, IDistributedCache c
         course.Fee = fee;
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        await cache.RemoveAsync("programs", ct);
+        await InvalidateAsync("programs");
         return new CourseResponse(course.Id, course.Name, course.Fee);
     }
 
@@ -400,16 +404,44 @@ public sealed class StudentFeeLedgerService(AppDbContext db, IDistributedCache c
 
     private async Task<T> GetCachedAsync<T>(string key, Func<Task<T>> factory, CancellationToken ct)
     {
-        var cached = await cache.GetStringAsync(key, ct);
-        if (cached is not null)
+        try
         {
-            return JsonSerializer.Deserialize<T>(cached, JsonOptions)
-                ?? throw new InvalidOperationException($"Cached value '{key}' could not be deserialized.");
+            var cached = await cache.GetStringAsync(key, ct);
+            if (cached is not null && JsonSerializer.Deserialize<T>(cached, JsonOptions) is { } hit)
+            {
+                return hit;
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Cache read failed for {Key}; using the database.", key);
+            return await factory();
         }
 
         var value = await factory();
-        await cache.SetStringAsync(key, JsonSerializer.Serialize(value, JsonOptions),
-            new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2) }, ct);
+        try
+        {
+            await cache.SetStringAsync(key, JsonSerializer.Serialize(value, JsonOptions),
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2) }, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Cache write failed for {Key}.", key);
+        }
+
         return value;
+    }
+
+    // Runs after the database commit, so a cache failure must not turn a saved change into an error.
+    private async Task InvalidateAsync(string key)
+    {
+        try
+        {
+            await cache.RemoveAsync(key, CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Cache invalidation failed for {Key}.", key);
+        }
     }
 }
