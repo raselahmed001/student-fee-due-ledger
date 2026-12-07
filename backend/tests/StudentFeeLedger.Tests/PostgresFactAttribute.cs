@@ -1,6 +1,5 @@
 namespace StudentFeeLedger.Tests;
 
-/// <summary>A test that needs a real PostgreSQL server; skipped unless one is configured.</summary>
 public sealed class PostgresFactAttribute : FactAttribute
 {
     public const string Variable = "TEST_POSTGRES";

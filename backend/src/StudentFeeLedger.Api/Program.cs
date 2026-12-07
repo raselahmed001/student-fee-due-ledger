@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
 using StudentFeeLedger.Api.Middleware;
@@ -20,13 +19,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Student Fee Ledger API", Version = "v1" });
-    options.IncludeXmlComments(Path.Combine(
-        AppContext.BaseDirectory,
-        $"{Assembly.GetExecutingAssembly().GetName().Name}.xml"));
-    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "StudentFeeLedger.Application.xml"));
-});
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Student Fee Ledger API", Version = "v1" }));
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(builder.Configuration["FrontendOrigin"] ?? "http://localhost:5173")
         .AllowAnyHeader()

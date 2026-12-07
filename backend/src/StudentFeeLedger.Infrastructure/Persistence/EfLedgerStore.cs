@@ -8,7 +8,6 @@ using StudentFeeLedger.Domain.Entities;
 
 namespace StudentFeeLedger.Infrastructure.Persistence;
 
-/// <summary>EF Core and PostgreSQL implementation of <see cref="ILedgerStore"/>.</summary>
 public sealed class EfLedgerStore(AppDbContext db) : ILedgerStore
 {
     public async Task<ILedgerTransaction> BeginTransactionAsync(CancellationToken ct) =>

@@ -5,7 +5,6 @@ using StudentFeeLedger.Application.Abstractions;
 
 namespace StudentFeeLedger.Infrastructure.Caching;
 
-/// <summary>Redis implementation of <see cref="ICatalogCache"/> with a two-minute lifetime.</summary>
 public sealed class RedisCatalogCache(IDistributedCache cache, ILogger<RedisCatalogCache> logger) : ICatalogCache
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

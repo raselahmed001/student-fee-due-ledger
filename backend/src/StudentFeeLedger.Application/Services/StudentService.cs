@@ -5,7 +5,6 @@ using StudentFeeLedger.Domain.Rules;
 
 namespace StudentFeeLedger.Application.Services;
 
-/// <summary>Enrollment and student accounts.</summary>
 public sealed class StudentService(ILedgerStore store)
 {
     public async Task<EnrollStudentResponse> EnrollAsync(EnrollStudentRequest request, CancellationToken ct)

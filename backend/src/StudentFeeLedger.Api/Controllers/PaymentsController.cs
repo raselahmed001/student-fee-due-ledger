@@ -4,13 +4,11 @@ using StudentFeeLedger.Application.Services;
 
 namespace StudentFeeLedger.Api.Controllers;
 
-/// <summary>Payment reversal endpoints.</summary>
 [ApiController]
 [Route("payments")]
 [Produces("application/json")]
 public sealed class PaymentsController(PaymentService payments) : ControllerBase
 {
-    /// <summary>Appends an auditable reversal for a payment.</summary>
     [HttpPost("{paymentId:guid}/reversal")]
     public async Task<ActionResult<PaymentReversalResponse>> Reverse(
         Guid paymentId,

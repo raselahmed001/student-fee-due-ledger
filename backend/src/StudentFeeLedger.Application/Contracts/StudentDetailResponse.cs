@@ -1,6 +1,5 @@
 namespace StudentFeeLedger.Application.Contracts;
 
-/// <summary>Full student account, fee snapshot, and payment history.</summary>
 public sealed record StudentDetailResponse(
     Guid Id,
     string Name,

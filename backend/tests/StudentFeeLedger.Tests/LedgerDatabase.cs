@@ -17,7 +17,6 @@ public sealed record LedgerServices(
     PaymentService Payments,
     ReportService Reports);
 
-/// <summary>A throwaway database. Every call gets its own context, as separate HTTP requests would.</summary>
 public sealed class LedgerDatabase : IAsyncLifetime
 {
     private readonly IDistributedCache cache =
@@ -82,7 +81,6 @@ public sealed class LedgerDatabase : IAsyncLifetime
     public Task<PaymentResponse> Pay(Guid studentId, Guid branchId, int amount, DateTimeOffset? at = null) =>
         Run(x => x.Payments.CreateAsync(studentId, new CreatePaymentRequest(branchId, amount, at), default));
 
-    /// <summary>The HTTP status the API would return for the operation.</summary>
     public static async Task<int> StatusOf(Task operation)
     {
         try

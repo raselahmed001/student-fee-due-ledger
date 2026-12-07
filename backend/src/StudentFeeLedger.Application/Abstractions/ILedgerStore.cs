@@ -3,10 +3,7 @@ using StudentFeeLedger.Domain.Entities;
 
 namespace StudentFeeLedger.Application.Abstractions;
 
-/// <summary>
-/// The persistence the use cases need. "Lock" methods hold the row until the current transaction ends,
-/// across all application instances.
-/// </summary>
+// "Lock" methods hold the row until the transaction ends, across all application instances.
 public interface ILedgerStore
 {
     Task<ILedgerTransaction> BeginTransactionAsync(CancellationToken ct);
@@ -22,13 +19,11 @@ public interface ILedgerStore
     Task<TrainingProgram?> FindProgramAsync(Guid id, CancellationToken ct);
     Task<Course?> LockCourseAsync(Guid id, CancellationToken ct);
 
-    /// <summary>Blocks fee changes to these courses, but not other readers.</summary>
     Task<IReadOnlyList<Course>> LockCoursesForReadAsync(Guid[] ids, CancellationToken ct);
 
     Task<Student?> FindStudentWithCoursesAsync(Guid id, CancellationToken ct);
     Task<Student?> LockStudentAsync(Guid id, CancellationToken ct);
 
-    /// <summary>Students with the sum of their payments that are not reversed.</summary>
     Task<IReadOnlyList<StudentBalance>> GetStudentBalancesAsync(string? search, Guid? branchId, CancellationToken ct);
     Task<int> GetPaidAmountAsync(Guid studentId, CancellationToken ct);
 

@@ -5,7 +5,6 @@ using StudentFeeLedger.Domain.Rules;
 
 namespace StudentFeeLedger.Application.Services;
 
-/// <summary>Daily collection and due reports of a branch.</summary>
 public sealed class ReportService(ILedgerStore store)
 {
     public async Task<CollectionResponse> GetCollectionAsync(Guid branchId, DateOnly date, CancellationToken ct)

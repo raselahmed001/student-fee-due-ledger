@@ -4,7 +4,6 @@ using StudentFeeLedger.Domain.Entities;
 
 namespace StudentFeeLedger.Application.Services;
 
-/// <summary>Branches, programs and course fees.</summary>
 public sealed class CatalogService(ILedgerStore store, ICatalogCache cache)
 {
     private const string BranchesKey = "branches";

@@ -5,9 +5,6 @@ using StudentFeeLedger.Domain.Rules;
 
 namespace StudentFeeLedger.Application.Services;
 
-/// <summary>
-/// Taking and reversing money. Both lock the student first, so changes to one account run one at a time.
-/// </summary>
 public sealed class PaymentService(ILedgerStore store)
 {
     public async Task<PaymentResponse> CreateAsync(

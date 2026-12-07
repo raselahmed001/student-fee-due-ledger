@@ -1,6 +1,6 @@
 namespace StudentFeeLedger.Application.Abstractions;
 
-/// <summary>An optional cache: implementations must not fail a request when the cache is down.</summary>
+// Implementations must not fail a request when the cache is down.
 public interface ICatalogCache
 {
     Task<T> GetOrCreateAsync<T>(string key, Func<Task<T>> factory, CancellationToken ct);

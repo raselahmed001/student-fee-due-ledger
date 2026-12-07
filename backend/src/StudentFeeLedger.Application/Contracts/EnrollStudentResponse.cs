@@ -1,6 +1,5 @@
 namespace StudentFeeLedger.Application.Contracts;
 
-/// <summary>Enrollment result with the saved fee snapshot.</summary>
 public sealed record EnrollStudentResponse(
     Guid Id,
     string Name,

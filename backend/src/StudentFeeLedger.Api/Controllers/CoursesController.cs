@@ -4,13 +4,11 @@ using StudentFeeLedger.Application.Services;
 
 namespace StudentFeeLedger.Api.Controllers;
 
-/// <summary>Course fee maintenance endpoints.</summary>
 [ApiController]
 [Route("courses")]
 [Produces("application/json")]
 public sealed class CoursesController(CatalogService catalog) : ControllerBase
 {
-    /// <summary>Updates the current fee for a course.</summary>
     [HttpPatch("{courseId:guid}")]
     public async Task<ActionResult<CourseResponse>> UpdateFee(
         Guid courseId,

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace StudentFeeLedger.Api.Middleware;
 
-/// <summary>Replaces the framework's English model-binding errors with field errors a cashier can read.</summary>
 public static class InvalidInputResponse
 {
     public static IActionResult Create(ActionContext context)
