@@ -53,7 +53,7 @@ docker compose up --build
 - API documentation: <http://localhost:8080/swagger>
 - API health: <http://localhost:8080/health>
 
-The API applies EF Core migrations when it starts. PostgreSQL data is kept in the `postgres_data` Docker volume; Redis is used only for short-lived catalog caching.
+The API applies EF Core migrations when it starts. PostgreSQL data is kept in the `postgres_data` Docker volume; Redis is used only for short-lived catalog caching; the API keeps working from PostgreSQL if Redis is unavailable.
 
 To stop the app, press `Ctrl+C`, then run `docker compose down`. To also erase the local sample database, run `docker compose down -v`.
 
@@ -96,7 +96,7 @@ npm ci
 npm run build
 ```
 
-The focused .NET tests cover half-up discount rounding, exact discount allocation across courses, receipt formatting/limits, and Bangladesh-day UTC boundaries. To add or apply database migrations, use the included local EF tool:
+The focused .NET tests cover half-up discount rounding, exact discount allocation across courses, receipt formatting/limits, Bangladesh-day UTC boundaries, and request validation. They need no database; concurrency behaviour is not covered by automated tests. To add or apply database migrations, use the included local EF tool:
 
 ```powershell
 dotnet tool restore
@@ -127,7 +127,7 @@ All dates shown by the UI use `Asia/Dhaka`. A cashier selects the collecting bra
 
 Request validation runs on the server in the Application layer; forms use `noValidate` so browser-native validation does not prevent server field errors from appearing below the relevant inputs. Invalid names, course lists, missing or negative fees, discounts, payment amounts/times, and reversal reasons return a validation problem response.
 
-Field-specific validation responses are displayed below their corresponding form controls. Success and non-field errors appear as dismissible toast notifications. The UI uses a sidebar on desktop and a drawer on mobile. Financial records have no delete action; payment corrections use the auditable reversal flow.
+Field-specific validation responses are displayed below their corresponding form controls. Every error also appears as a toast that stays until dismissed; success toasts fade out. The UI uses a sidebar on desktop and a drawer on mobile. Financial records have no delete action; payment corrections use the auditable reversal flow.
 
 The API request examples are in `backend\src\StudentFeeLedger.Api\StudentFeeLedger.http`.
 

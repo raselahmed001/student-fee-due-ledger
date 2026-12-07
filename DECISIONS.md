@@ -15,10 +15,17 @@
 - Payments are append-only in the API. Reversals are separate rows with a unique payment constraint, reason, and reversal timestamp; a receipt is never reused. Each transaction operates on the student lock, so payment and reversal of one student's account cannot race.
 - The collecting branch is chosen at payment time and can differ from the student's enrollment branch. Collection reports group payments by `receivedAt` and reversals by `reversedAt`, using fixed UTC+06:00 boundaries for `Asia/Dhaka`.
 
+## Input and UI
+
+- Invalid input, including values that cannot be parsed (such as a fractional taka amount), returns `422` with a Bangla message per field.
+- The UI ignores a repeated submission while the same action is still running. This does not cover a retry after a lost network response; idempotency keys would be needed for that.
+- A past `receivedAt` is accepted, as the brief only forbids future times. A back-dated payment therefore changes that earlier day's collection report.
+
 ## Cache and deployment
 
-- Redis caches only the read-only branch/program catalog for two minutes. These lists are small and read frequently, while balances, due checks, payments, reversals, and reports always come from PostgreSQL. Catalog writes invalidate the relevant key before mutating PostgreSQL so a Redis failure cannot turn a committed catalog write into an error response. A concurrent cache miss during a catalog write can briefly cache the previous view; the TTL bounds that window.
-- PostgreSQL migrations run at API startup for convenient local evaluation. In a production deployment, schema changes should be applied as a controlled deployment step rather than concurrently by every application instance.
+- Redis caches only the read-only branch/program catalog for two minutes. These lists are small and read frequently, while balances, due checks, payments, reversals, and reports always come from PostgreSQL. Catalog writes invalidate the relevant key after the PostgreSQL commit. Redis is optional at runtime: a failed read falls back to PostgreSQL, and a failed write or invalidation is logged without failing the request. A concurrent cache miss during a catalog write, or an invalidation lost during a Redis outage, can leave the previous view cached; the two-minute TTL bounds that window.
+- Each API instance opens at most 30 PostgreSQL connections and lets further requests wait up to 60 seconds. With PostgreSQL's default limit of 100 connections, Npgsql's default pool of 100 caused `too many clients` errors with two instances under load. Setting `Maximum Pool Size` in the connection string overrides this; instances × pool size must stay below the server limit, so beyond three instances lower the pool or add a connection pooler.
+- PostgreSQL migrations run at API startup for convenient local evaluation, guarded by an advisory lock so that instances starting together do not migrate concurrently. In a production deployment, schema changes should still be a controlled deployment step.
 - No login is implemented because the brief explicitly says login is not required. The UI's branch selector is not an authorization boundary.
 - The API keeps simple list endpoints without pagination because the assignment is scoped to a take-home demo. Production would paginate/search through indexed queries and apply rate limits and authorization.
 
