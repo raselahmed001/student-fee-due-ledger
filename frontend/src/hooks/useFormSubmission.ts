@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FieldValidationError } from '../services/FieldValidationError'
 import type { AlertMessage, FieldErrors, SubmitAction } from '../types/ui'
 
@@ -6,14 +6,19 @@ export function useFormSubmission() {
   const [alert, setAlert] = useState<AlertMessage | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [busy, setBusy] = useState('')
+  const inFlight = useRef(new Set<string>())
 
   useEffect(() => {
-    if (!alert) return
+    // Errors stay until the user closes them; only success messages fade out.
+    if (!alert || alert.kind === 'error') return
     const timer = window.setTimeout(() => setAlert(null), 4500)
     return () => window.clearTimeout(timer)
   }, [alert])
 
   const submit: SubmitAction = useCallback(async (action, work, success) => {
+    // `busy` holds one action at a time, so a second click is blocked here as well.
+    if (inFlight.current.has(action)) return
+    inFlight.current.add(action)
     setBusy(action)
     setAlert(null)
     setFieldErrors({})
@@ -23,9 +28,8 @@ export function useFormSubmission() {
     } catch (error) {
       if (error instanceof FieldValidationError) {
         setFieldErrors(error.fieldErrors)
-        if (Object.keys(error.fieldErrors).length === 0) {
-          setAlert({ kind: 'error', message: error.message })
-        }
+        // Always show a message too: some server fields have no input on the current screen.
+        setAlert({ kind: 'error', message: Object.values(error.fieldErrors)[0] ?? error.message })
       } else {
         setAlert({
           kind: 'error',
@@ -33,6 +37,7 @@ export function useFormSubmission() {
         })
       }
     } finally {
+      inFlight.current.delete(action)
       setBusy('')
     }
   }, [])
