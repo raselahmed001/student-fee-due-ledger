@@ -10,8 +10,6 @@ namespace StudentFeeLedger.Api.Controllers;
 public sealed class HealthController(ILedgerStore store) : ControllerBase
 {
     /// <summary>Checks database connectivity.</summary>
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken) =>
         await store.CanConnectAsync(cancellationToken)

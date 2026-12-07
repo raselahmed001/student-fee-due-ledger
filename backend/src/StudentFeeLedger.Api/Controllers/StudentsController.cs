@@ -11,7 +11,6 @@ namespace StudentFeeLedger.Api.Controllers;
 public sealed class StudentsController(StudentService students, PaymentService payments) : ControllerBase
 {
     /// <summary>Lists students, optionally filtered by name or mobile number.</summary>
-    [ProducesResponseType(typeof(IReadOnlyList<StudentSummaryResponse>), StatusCodes.Status200OK)]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<StudentSummaryResponse>>> Get(
         [FromQuery] string? q,
@@ -19,8 +18,6 @@ public sealed class StudentsController(StudentService students, PaymentService p
         Ok(await students.ListAsync(q, cancellationToken));
 
     /// <summary>Returns a student's fee account and payment history.</summary>
-    [ProducesResponseType(typeof(StudentDetailResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [HttpGet("{studentId:guid}")]
     public async Task<ActionResult<StudentDetailResponse>> GetById(
         Guid studentId,
@@ -28,8 +25,6 @@ public sealed class StudentsController(StudentService students, PaymentService p
         Ok(await students.GetAsync(studentId, cancellationToken));
 
     /// <summary>Enrolls a student in selected courses.</summary>
-    [ProducesResponseType(typeof(EnrollStudentResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [HttpPost]
     public async Task<ActionResult<EnrollStudentResponse>> Enroll(
         EnrollStudentRequest request,
@@ -40,9 +35,6 @@ public sealed class StudentsController(StudentService students, PaymentService p
     }
 
     /// <summary>Records a payment and creates its receipt.</summary>
-    [ProducesResponseType(typeof(PaymentResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [HttpPost("{studentId:guid}/payments")]
     public async Task<ActionResult<PaymentResponse>> CreatePayment(
         Guid studentId,

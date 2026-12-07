@@ -11,9 +11,6 @@ namespace StudentFeeLedger.Api.Controllers;
 public sealed class PaymentsController(PaymentService payments) : ControllerBase
 {
     /// <summary>Appends an auditable reversal for a payment.</summary>
-    [ProducesResponseType(typeof(PaymentReversalResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [HttpPost("{paymentId:guid}/reversal")]
     public async Task<ActionResult<PaymentReversalResponse>> Reverse(
         Guid paymentId,

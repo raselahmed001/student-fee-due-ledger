@@ -11,9 +11,6 @@ namespace StudentFeeLedger.Api.Controllers;
 public sealed class CoursesController(CatalogService catalog) : ControllerBase
 {
     /// <summary>Updates the current fee for a course.</summary>
-    [ProducesResponseType(typeof(CourseResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [HttpPatch("{courseId:guid}")]
     public async Task<ActionResult<CourseResponse>> UpdateFee(
         Guid courseId,
