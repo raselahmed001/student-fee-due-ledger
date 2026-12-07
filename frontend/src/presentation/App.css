@@ -7,6 +7,7 @@
 .brand strong { font-size: 15px; line-height: 1.3; }
 .brand small { font-size: 11px; color: #8994a7; margin-top: 2px; }
 .branch-picker { display: flex; flex-direction: row; align-items: center; gap: 12px; color: #748198; font-size: 12px; }
+.branch-picker > span:first-child { white-space: nowrap; }
 .branch-picker select { min-width: 220px; }
 .workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); max-width: 1600px; margin: auto; }
 .sidebar { min-width: 0; min-height: calc(100vh - 78px); padding: 22px 14px; border-right: 1px solid #e8edf4; background: #fff; display: flex; flex-direction: column; }
@@ -187,7 +188,7 @@ input[type=checkbox] { width: 15px; height: 15px; }
 .report-summary .net-card { border-color: #d7e6fb; background: #f0f6ff; }
 .report-summary .net-card strong { color: #2457a0; }
 .negative-money { color: #b15550 !important; }
-.report-table td:first-child { white-space: normal; }
+.report-table td:first-child, .report-table td:nth-child(3) { white-space: normal; }
 .report-table tbody tr, .report-table tbody tr:hover { cursor: default; background: transparent; }
 .student-list-panel td:first-child { white-space: normal; }
 .type-payment, .type-reversal { display: inline-block; padding: 4px 6px; border-radius: 5px; background: #eaf8f0; color: #28754e; font-size: 9px; font-weight: 750; }
