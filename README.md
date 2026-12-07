@@ -96,7 +96,15 @@ npm ci
 npm run build
 ```
 
-The focused .NET tests cover half-up discount rounding, exact discount allocation across courses, receipt formatting/limits, Bangladesh-day UTC boundaries, and request validation. They need no database; concurrency behaviour is not covered by automated tests. To add or apply database migrations, use the included local EF tool:
+The focused .NET tests cover half-up discount rounding, exact discount allocation across courses, receipt formatting/limits, Bangladesh-day UTC boundaries, and request validation. Those need no database.
+
+Six further tests check behaviour against a real PostgreSQL server: parallel payments against one due, gapless receipts when some payments fail, single reversal, reversal reporting day, fee snapshots, and the due report. They are skipped unless `TEST_POSTGRES` is set. Each run creates a temporary database and drops it afterwards:
+
+```powershell
+docker compose up -d postgres
+$env:TEST_POSTGRES = "Host=localhost;Port=5432;Username=postgres;Password=postgres"
+dotnet test StudentFeeLedger.slnx
+``` To add or apply database migrations, use the included local EF tool:
 
 ```powershell
 dotnet tool restore

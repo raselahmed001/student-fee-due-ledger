@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\StudentFeeLedger.Domain\StudentFeeLedger.Domain.csproj" />
     <ProjectReference Include="..\..\src\StudentFeeLedger.Application\StudentFeeLedger.Application.csproj" />
+    <ProjectReference Include="..\..\src\StudentFeeLedger.Infrastructure\StudentFeeLedger.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
