@@ -109,6 +109,16 @@ public sealed class LedgerRequestValidatorTests
     }
 
     [Fact]
+    public void ValidateReportDate_RejectsMissingOrOutOfRangeDate()
+    {
+        Assert.Throws<LedgerException>(() => LedgerRequestValidator.ValidateReportDate(null));
+        Assert.Throws<LedgerException>(() => LedgerRequestValidator.ValidateReportDate(DateOnly.MinValue));
+        Assert.Throws<LedgerException>(() => LedgerRequestValidator.ValidateReportDate(DateOnly.MaxValue));
+        Assert.Equal(new DateOnly(2026, 12, 7),
+            LedgerRequestValidator.ValidateReportDate(new DateOnly(2026, 12, 7)));
+    }
+
+    [Fact]
     public void ValidateReversal_RejectsBlankReason()
     {
         Assert.Throws<LedgerException>(() =>

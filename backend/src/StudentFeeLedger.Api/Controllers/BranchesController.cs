@@ -30,10 +30,12 @@ public sealed class BranchesController(ILedgerService ledger) : ControllerBase
 
     /// <summary>Returns payment and reversal totals for a branch and date.</summary>
     [ProducesResponseType(typeof(CollectionResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [HttpGet("{branchId:guid}/collections")]
     public async Task<ActionResult<CollectionResponse>> GetCollection(
         Guid branchId,
-        [FromQuery] DateOnly date,
+        [FromQuery] DateOnly? date,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.GetCollectionAsync(branchId, date, cancellationToken));
+        Ok(await ledger.GetCollectionAsync(
+            branchId, LedgerRequestValidator.ValidateReportDate(date), cancellationToken));
 }
