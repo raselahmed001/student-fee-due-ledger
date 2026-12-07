@@ -14,7 +14,7 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         var statuses = await Task.WhenAll(Enumerable.Range(0, 40)
             .Select(_ => LedgerDatabase.StatusOf(database.Pay(student.Id, branch.Id, 100))));
 
-        var account = await database.Run(x => x.GetStudentAsync(student.Id, default));
+        var account = await database.Run(x => x.Students.GetAsync(student.Id, default));
         Assert.Equal(10, statuses.Count(x => x == 200));
         Assert.Equal(30, statuses.Count(x => x == 422));
         Assert.Equal(0, account.Due);
@@ -37,7 +37,7 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         var receipts = new List<string>();
         foreach (var student in students)
         {
-            var account = await database.Run(x => x.GetStudentAsync(student.Id, default));
+            var account = await database.Run(x => x.Students.GetAsync(student.Id, default));
             receipts.AddRange(account.Payments.Select(x => x.ReceiptNumber));
         }
 
@@ -54,9 +54,9 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         var payment = await database.Pay(student.Id, branch.Id, 400);
 
         var statuses = await Task.WhenAll(Enumerable.Range(0, 15).Select(_ => LedgerDatabase.StatusOf(
-            database.Run(x => x.ReversePaymentAsync(payment.Id, new ReversePaymentRequest("wrong"), default)))));
+            database.Run(x => x.Payments.ReverseAsync(payment.Id, new ReversePaymentRequest("wrong"), default)))));
 
-        var account = await database.Run(x => x.GetStudentAsync(student.Id, default));
+        var account = await database.Run(x => x.Students.GetAsync(student.Id, default));
         Assert.Equal(1, statuses.Count(x => x == 200));
         Assert.Equal(14, statuses.Count(x => x == 409));
         Assert.Equal(1000, account.Due);
@@ -71,10 +71,10 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         var payment = await database.Pay(student.Id, branch.Id, 400, receivedAt);
         var paymentDay = DomainRules.DhakaDate(receivedAt);
 
-        await database.Run(x => x.ReversePaymentAsync(payment.Id, new ReversePaymentRequest("wrong"), default));
+        await database.Run(x => x.Payments.ReverseAsync(payment.Id, new ReversePaymentRequest("wrong"), default));
 
-        var before = await database.Run(x => x.GetCollectionAsync(branch.Id, paymentDay, default));
-        var today = await database.Run(x => x.GetCollectionAsync(
+        var before = await database.Run(x => x.Reports.GetCollectionAsync(branch.Id, paymentDay, default));
+        var today = await database.Run(x => x.Reports.GetCollectionAsync(
             branch.Id, DomainRules.DhakaDate(DateTimeOffset.UtcNow), default));
         Assert.Equal(400, before.NetCollection);
         Assert.Equal(0, before.ReversalCount);
@@ -87,9 +87,9 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         var (branch, program) = await database.CreateCatalog(fee: 1000);
         var student = await database.Enroll(branch, program);
 
-        await database.Run(x => x.UpdateCourseFeeAsync(program.Courses[0].Id, new UpdateCourseRequest(9000), default));
+        await database.Run(x => x.Catalog.UpdateCourseFeeAsync(program.Courses[0].Id, new UpdateCourseRequest(9000), default));
 
-        var account = await database.Run(x => x.GetStudentAsync(student.Id, default));
+        var account = await database.Run(x => x.Students.GetAsync(student.Id, default));
         Assert.Equal(1000, account.TotalPayable);
         Assert.Equal(1000, account.Due);
     }
@@ -106,7 +106,7 @@ public sealed class LedgerDatabaseTests(LedgerDatabase database) : IClassFixture
         // Paid at another branch: it still reduces the enrollment branch's due.
         await database.Pay(first.Id, otherBranch.Id, 300);
 
-        var report = await database.Run(x => x.GetDueReportAsync(branch.Id, default));
+        var report = await database.Run(x => x.Reports.GetDueReportAsync(branch.Id, default));
 
         Assert.Equal(3, report.StudentCount);
         Assert.Equal(2200, report.TotalDue);

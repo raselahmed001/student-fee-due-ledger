@@ -4,7 +4,7 @@ A no-login cashier/admin ledger for managing branches, course programs, student 
 
 ## Architecture
 
-The backend follows Clean Architecture dependency direction: `Api` is the HTTP/composition layer, `Application` defines the ledger service port and DTOs, `Domain` contains entities and business rules, and `Infrastructure` provides the EF Core/Redis adapter for the application port. Domain has no project dependencies; Application depends on Domain; Infrastructure depends on Application and Domain; API composes Application with Infrastructure.
+The backend follows Clean Architecture dependency direction: `Domain` contains entities and business rules. `Application` contains the use cases (catalog, student, payment and report services), request validation, DTOs, and the interfaces they need: `ILedgerStore` and `ICatalogCache`. `Infrastructure` implements those with EF Core/PostgreSQL and Redis. `Api` is the HTTP and composition layer. Domain has no project dependencies; Application depends only on Domain; Infrastructure depends on Application and Domain.
 
 API resources are implemented as separate MVC controllers. Domain entities, API request/response records, and EF Core table configurations each have separate files. The database table names and migration behavior are unchanged.
 
@@ -17,8 +17,9 @@ backend/
       Controllers/
       Middleware/
     StudentFeeLedger.Application/
+      Abstractions/              # what the use cases need from persistence and cache
       Contracts/                 # one request/response record per file
-      Services/
+      Services/                  # use cases and validation
     StudentFeeLedger.Domain/
       Entities/                  # one entity per file
       Rules/
@@ -26,7 +27,7 @@ backend/
       Persistence/
         Configurations/          # one EF Core table configuration per file
         Migrations/
-      Services/
+      Caching/
   tests/
 frontend/src/
   components/                   # Shared controls, sidebar, notifications and student details
@@ -125,8 +126,8 @@ Results from 7 December 2026 on a laptop (Intel i5-6300U, 4 logical processors, 
 
 | API instances | Accepted (201) | Refused (422) | Other | Requests/s | p50 | p95 | p99 |
 |---|---|---|---|---|---|---|---|
-| 1 | 1000 | 1000 | 0 | 80 | 3.8 s | 8.1 s | 10.2 s |
-| 2 | 1000 | 1000 | 0 | 79 | 3.0 s | 8.9 s | 12.5 s |
+| 1 | 1000 | 1000 | 0 | 71 | 4.6 s | 7.9 s | 11.0 s |
+| 2 | 1000 | 1000 | 0 | 69 | 3.8 s | 9.9 s | 14.1 s |
 
 Both runs passed the ledger checks. A second instance did not raise throughput: payments at one branch are serialized on the branch row to keep receipt numbers gapless, and everything shared one machine. The high latencies are queueing time with 300 requests in flight.
 

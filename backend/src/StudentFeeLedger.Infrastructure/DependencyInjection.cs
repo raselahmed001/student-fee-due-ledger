@@ -6,9 +6,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using StackExchange.Redis;
-using StudentFeeLedger.Application.Services;
+using StudentFeeLedger.Application.Abstractions;
+using StudentFeeLedger.Infrastructure.Caching;
 using StudentFeeLedger.Infrastructure.Persistence;
-using StudentFeeLedger.Infrastructure.Services;
 
 namespace StudentFeeLedger.Infrastructure;
 
@@ -34,7 +34,8 @@ public static class DependencyInjection
             options.ConfigurationOptions = redis;
             options.InstanceName = "StudentFeeLedger:";
         });
-        services.AddScoped<ILedgerService, StudentFeeLedgerService>();
+        services.AddScoped<ILedgerStore, EfLedgerStore>();
+        services.AddScoped<ICatalogCache, RedisCatalogCache>();
         return services;
     }
 

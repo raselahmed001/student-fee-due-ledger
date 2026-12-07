@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using StudentFeeLedger.Application.Services;
+using StudentFeeLedger.Application.Abstractions;
 
 namespace StudentFeeLedger.Api.Controllers;
 
@@ -7,14 +7,14 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("health")]
 [Produces("application/json")]
-public sealed class HealthController(ILedgerService ledger) : ControllerBase
+public sealed class HealthController(ILedgerStore store) : ControllerBase
 {
     /// <summary>Checks database connectivity.</summary>
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken) =>
-        await ledger.CanConnectAsync(cancellationToken)
+        await store.CanConnectAsync(cancellationToken)
             ? Ok(new { status = "ok" })
             : StatusCode(StatusCodes.Status503ServiceUnavailable);
 }

@@ -8,6 +8,10 @@ using StudentFeeLedger.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls(builder.Configuration["ASPNETCORE_URLS"] ?? builder.Configuration["Urls"] ?? "http://localhost:8080");
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<CatalogService>();
+builder.Services.AddScoped<StudentService>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<ReportService>();
 builder.Services.AddExceptionHandler<LedgerExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers()

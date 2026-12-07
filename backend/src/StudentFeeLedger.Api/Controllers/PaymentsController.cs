@@ -8,7 +8,7 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("payments")]
 [Produces("application/json")]
-public sealed class PaymentsController(ILedgerService ledger) : ControllerBase
+public sealed class PaymentsController(PaymentService payments) : ControllerBase
 {
     /// <summary>Appends an auditable reversal for a payment.</summary>
     [ProducesResponseType(typeof(PaymentReversalResponse), StatusCodes.Status200OK)]
@@ -19,5 +19,5 @@ public sealed class PaymentsController(ILedgerService ledger) : ControllerBase
         Guid paymentId,
         ReversePaymentRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.ReversePaymentAsync(paymentId, request, cancellationToken));
+        Ok(await payments.ReverseAsync(paymentId, request, cancellationToken));
 }

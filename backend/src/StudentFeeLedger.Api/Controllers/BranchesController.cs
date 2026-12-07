@@ -8,13 +8,13 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("branches")]
 [Produces("application/json")]
-public sealed class BranchesController(ILedgerService ledger) : ControllerBase
+public sealed class BranchesController(CatalogService catalog, ReportService reports) : ControllerBase
 {
     /// <summary>Lists all configured branches.</summary>
     [ProducesResponseType(typeof(IReadOnlyList<BranchResponse>), StatusCodes.Status200OK)]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<BranchResponse>>> Get(CancellationToken cancellationToken) =>
-        Ok(await ledger.GetBranchesAsync(cancellationToken));
+        Ok(await catalog.GetBranchesAsync(cancellationToken));
 
     /// <summary>Creates a branch and assigns its receipt prefix.</summary>
     [ProducesResponseType(typeof(BranchResponse), StatusCodes.Status201Created)]
@@ -24,7 +24,7 @@ public sealed class BranchesController(ILedgerService ledger) : ControllerBase
         CreateBranchRequest request,
         CancellationToken cancellationToken)
     {
-        var branch = await ledger.CreateBranchAsync(request, cancellationToken);
+        var branch = await catalog.CreateBranchAsync(request, cancellationToken);
         return Created($"/branches/{branch.Id}", branch);
     }
 
@@ -35,7 +35,7 @@ public sealed class BranchesController(ILedgerService ledger) : ControllerBase
     public async Task<ActionResult<DueReportResponse>> GetDueReport(
         Guid branchId,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.GetDueReportAsync(branchId, cancellationToken));
+        Ok(await reports.GetDueReportAsync(branchId, cancellationToken));
 
     /// <summary>Returns payment and reversal totals for a branch and date.</summary>
     [ProducesResponseType(typeof(CollectionResponse), StatusCodes.Status200OK)]
@@ -45,6 +45,6 @@ public sealed class BranchesController(ILedgerService ledger) : ControllerBase
         Guid branchId,
         [FromQuery] DateOnly? date,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.GetCollectionAsync(
+        Ok(await reports.GetCollectionAsync(
             branchId, LedgerRequestValidator.ValidateReportDate(date), cancellationToken));
 }

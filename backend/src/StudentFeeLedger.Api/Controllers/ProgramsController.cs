@@ -8,13 +8,13 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("programs")]
 [Produces("application/json")]
-public sealed class ProgramsController(ILedgerService ledger) : ControllerBase
+public sealed class ProgramsController(CatalogService catalog) : ControllerBase
 {
     /// <summary>Lists programs with their current course fees.</summary>
     [ProducesResponseType(typeof(IReadOnlyList<ProgramResponse>), StatusCodes.Status200OK)]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ProgramResponse>>> Get(CancellationToken cancellationToken) =>
-        Ok(await ledger.GetProgramsAsync(cancellationToken));
+        Ok(await catalog.GetProgramsAsync(cancellationToken));
 
     /// <summary>Creates a program with its initial courses.</summary>
     [ProducesResponseType(typeof(ProgramResponse), StatusCodes.Status201Created)]
@@ -24,7 +24,7 @@ public sealed class ProgramsController(ILedgerService ledger) : ControllerBase
         CreateProgramRequest request,
         CancellationToken cancellationToken)
     {
-        var program = await ledger.CreateProgramAsync(request, cancellationToken);
+        var program = await catalog.CreateProgramAsync(request, cancellationToken);
         return Created($"/programs/{program.Id}", program);
     }
 }

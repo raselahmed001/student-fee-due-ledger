@@ -8,7 +8,7 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("students")]
 [Produces("application/json")]
-public sealed class StudentsController(ILedgerService ledger) : ControllerBase
+public sealed class StudentsController(StudentService students, PaymentService payments) : ControllerBase
 {
     /// <summary>Lists students, optionally filtered by name or mobile number.</summary>
     [ProducesResponseType(typeof(IReadOnlyList<StudentSummaryResponse>), StatusCodes.Status200OK)]
@@ -16,7 +16,7 @@ public sealed class StudentsController(ILedgerService ledger) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<StudentSummaryResponse>>> Get(
         [FromQuery] string? q,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.ListStudentsAsync(q, cancellationToken));
+        Ok(await students.ListAsync(q, cancellationToken));
 
     /// <summary>Returns a student's fee account and payment history.</summary>
     [ProducesResponseType(typeof(StudentDetailResponse), StatusCodes.Status200OK)]
@@ -25,7 +25,7 @@ public sealed class StudentsController(ILedgerService ledger) : ControllerBase
     public async Task<ActionResult<StudentDetailResponse>> GetById(
         Guid studentId,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.GetStudentAsync(studentId, cancellationToken));
+        Ok(await students.GetAsync(studentId, cancellationToken));
 
     /// <summary>Enrolls a student in selected courses.</summary>
     [ProducesResponseType(typeof(EnrollStudentResponse), StatusCodes.Status201Created)]
@@ -35,7 +35,7 @@ public sealed class StudentsController(ILedgerService ledger) : ControllerBase
         EnrollStudentRequest request,
         CancellationToken cancellationToken)
     {
-        var student = await ledger.EnrollStudentAsync(request, cancellationToken);
+        var student = await students.EnrollAsync(request, cancellationToken);
         return Created($"/students/{student.Id}", student);
     }
 
@@ -49,7 +49,7 @@ public sealed class StudentsController(ILedgerService ledger) : ControllerBase
         CreatePaymentRequest request,
         CancellationToken cancellationToken)
     {
-        var payment = await ledger.CreatePaymentAsync(studentId, request, cancellationToken);
+        var payment = await payments.CreateAsync(studentId, request, cancellationToken);
         return Created($"/students/{studentId}", payment);
     }
 }

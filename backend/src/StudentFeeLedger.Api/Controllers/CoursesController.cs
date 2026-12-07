@@ -8,7 +8,7 @@ namespace StudentFeeLedger.Api.Controllers;
 [ApiController]
 [Route("courses")]
 [Produces("application/json")]
-public sealed class CoursesController(ILedgerService ledger) : ControllerBase
+public sealed class CoursesController(CatalogService catalog) : ControllerBase
 {
     /// <summary>Updates the current fee for a course.</summary>
     [ProducesResponseType(typeof(CourseResponse), StatusCodes.Status200OK)]
@@ -19,5 +19,5 @@ public sealed class CoursesController(ILedgerService ledger) : ControllerBase
         Guid courseId,
         UpdateCourseRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await ledger.UpdateCourseFeeAsync(courseId, request, cancellationToken));
+        Ok(await catalog.UpdateCourseFeeAsync(courseId, request, cancellationToken));
 }
