@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   Branch,
   Collection,
@@ -33,6 +33,10 @@ function App({ ledger }: { ledger: LedgerService }) {
   const [collection, setCollection] = useState<Collection | null>(null)
   const { alert, busy, clearAlert, clearFormErrors, fieldErrors, setAlert, showError, submit } = useFormSubmission()
 
+  // Only the newest request may update the screen, so a slow reply cannot show the wrong student.
+  const latestStudentRequest = useRef(0)
+  const latestListRequest = useRef(0)
+
   const refreshCatalog = useCallback(async () => {
     const [branchData, programData] = await ledger.getCatalog()
     setBranches(branchData)
@@ -41,17 +45,22 @@ function App({ ledger }: { ledger: LedgerService }) {
   }, [ledger])
 
   const refreshStudents = useCallback(async (query = search) => {
-    setStudents(await ledger.getStudents(query.trim()))
+    const request = ++latestListRequest.current
+    const result = await ledger.getStudents(query.trim())
+    if (request === latestListRequest.current) setStudents(result)
   }, [ledger, search])
 
   const openStudent = useCallback(async (id: string) => {
+    const request = ++latestStudentRequest.current
     setLoadingStudent(true)
+    setSelectedStudent((current) => current?.id === id ? current : null)
     try {
-      setSelectedStudent(await ledger.getStudent(id))
+      const student = await ledger.getStudent(id)
+      if (request === latestStudentRequest.current) setSelectedStudent(student)
     } catch (error) {
-      showError(error instanceof Error ? error.message : 'শিক্ষার্থীর হিসাব লোড করা যায়নি।')
+      if (request === latestStudentRequest.current) showError(error instanceof Error ? error.message : 'শিক্ষার্থীর হিসাব লোড করা যায়নি।')
     } finally {
-      setLoadingStudent(false)
+      if (request === latestStudentRequest.current) setLoadingStudent(false)
     }
   }, [ledger, showError])
 
