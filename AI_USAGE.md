@@ -10,5 +10,5 @@
   - `DECISIONS.md` said the cache was invalidated before the database write; the code did it after.
   - The admission preview could show a discount 1 taka lower than the saved value (floating-point rounding).
   - "Refresh list" with the API stopped showed nothing and only logged a console error; the headless browser check found it.
-- **Structure:** the first AI-generated version did not follow Clean Architecture; all use cases sat in one class in Infrastructure. I asked for a proper but simple structure, and they were moved into Application.
+- **Structure:** the first AI-generated version did not follow Clean Architecture; all use cases sat in one class in Infrastructure, and the frontend had likewise started with everything in one place. I asked for a proper but simple structure: the frontend is split into pages, components, hooks and services, and the use cases were moved into Application.
 - **Verification:** `dotnet build`, `dotnet test`, and `npm run build` are run for the delivered code; Docker-backed API/UI flows are additionally checked when Docker services are available.
