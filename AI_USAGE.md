@@ -2,11 +2,12 @@
 
 - **Tool:** Copilot SDK in VS Code, used to scaffold and implement the .NET API, React screens, documentation, and focused tests.
 - **Review:** Build and test runs caught a TypeScript type-only import issue; it was corrected. The ledger rules were checked against the brief, especially half-up discount rounding, course discount totals, receipt formatting, and Dhaka-day boundaries.
-- **Second tool:** Claude Code, used later to review the code against the brief, run concurrency and failure checks, fix what they found, and help with Git history and commits.
+- **Second tool:** Claude Code, used later to review the code against the brief, run concurrency and failure checks, fix what they found, write the branch due report, the PostgreSQL tests and the load test, check the UI in headless Chrome, and help with Git history and commits.
 - **Where the AI-written code was wrong:** these were found by that review, mostly by running the API against temporary PostgreSQL and Redis containers:
   - Two API instances under 400 concurrent payments failed 272 of them with `too many clients`.
   - With Redis stopped, catalog reads returned `500`, and creating a branch saved it but still reported an error.
   - A fractional amount or fee produced a server error that no UI element displayed.
   - `DECISIONS.md` said the cache was invalidated before the database write; the code did it after.
   - The admission preview could show a discount 1 taka lower than the saved value (floating-point rounding).
+  - "Refresh list" with the API stopped showed nothing and only logged a console error; the headless browser check found it.
 - **Verification:** `dotnet build`, `dotnet test`, and `npm run build` are run for the delivered code; Docker-backed API/UI flows are additionally checked when Docker services are available.
