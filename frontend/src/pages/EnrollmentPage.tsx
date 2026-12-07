@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Branch, Program } from '../domain/models'
-import { allocateDiscount } from '../domain/feeAllocation'
+import { allocateDiscount, calculateDiscount } from '../domain/feeAllocation'
 import type { LedgerService } from '../services/LedgerService'
 import type { FieldErrors, SubmitAction } from '../types/ui'
 import { FieldError } from '../components/FieldError'
@@ -32,10 +32,12 @@ export function EnrollmentPage({
   const [courseIds, setCourseIds] = useState<string[]>([])
   const [discountPercent, setDiscountPercent] = useState('0')
   const program = programs.find((item) => item.id === programId)
-  const pickedCourses = program?.courses.filter((course) => courseIds.includes(course.id)) ?? []
+  // Same course order as the server (by ID), so tied remainders are allocated the same way.
+  const pickedCourses = (program?.courses.filter((course) => courseIds.includes(course.id)) ?? [])
+    .sort((a, b) => a.id.localeCompare(b.id))
   const totalFee = pickedCourses.reduce((total, course) => total + course.fee, 0)
   const percent = Number(discountPercent)
-  const discount = Math.floor(totalFee * percent / 100 + 0.5)
+  const discount = calculateDiscount(totalFee, percent)
   const allocation = allocateDiscount(pickedCourses.map((course) => course.fee), discount)
 
   return (

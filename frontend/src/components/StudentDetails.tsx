@@ -45,7 +45,7 @@ export function StudentDetails({
         <div className="section-title"><h3>কোর্স অনুযায়ী ফি</h3><span>{formatCount(student.discountPercent)}% ছাড়</span></div>
         <div className="breakdown-table">
           <div className="breakdown-row breakdown-head"><span>কোর্স</span><span>ফি</span><span>ছাড়</span><span>প্রদেয়</span></div>
-          {student.courses.map((course) => <div className="breakdown-row" key={course.courseName}><span>{course.courseName}</span><span>{formatMoney(course.fee)}</span><span className="discount-text">− {formatMoney(course.discount)}</span><strong>{formatMoney(course.payable)}</strong></div>)}
+          {student.courses.map((course, index) => <div className="breakdown-row" key={index}><span>{course.courseName}</span><span>{formatMoney(course.fee)}</span><span className="discount-text">− {formatMoney(course.discount)}</span><strong>{formatMoney(course.payable)}</strong></div>)}
           <div className="breakdown-row breakdown-total"><strong>মোট</strong><strong>{formatMoney(student.totalFee)}</strong><strong className="discount-text">− {formatMoney(student.totalDiscount)}</strong><strong>{formatMoney(student.totalPayable)}</strong></div>
         </div>
       </section>
