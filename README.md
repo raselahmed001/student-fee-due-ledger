@@ -157,7 +157,7 @@ All dates shown by the UI use `Asia/Dhaka`. A cashier selects the collecting bra
 
 Request validation runs on the server in the Application layer; forms use `noValidate` so browser-native validation does not prevent server field errors from appearing below the relevant inputs. Invalid names, course lists, missing or negative fees, discounts, payment amounts/times, and reversal reasons return a validation problem response.
 
-Field-specific validation responses are displayed below their corresponding form controls. Every error also appears as a toast that stays until dismissed; success toasts fade out. The UI uses a sidebar on desktop and a drawer on mobile. Financial records have no delete action; payment corrections use the auditable reversal flow.
+Field-specific validation responses are displayed below their corresponding form controls. Every error also appears as a toast. Toasts close by themselves (errors after 7 seconds), pause while hovered, and can be dismissed. The UI uses a sidebar on desktop and a drawer on mobile. Financial records have no delete action; payment corrections use the auditable reversal flow.
 
 The API request examples are in `backend\src\StudentFeeLedger.Api\StudentFeeLedger.http`.
 

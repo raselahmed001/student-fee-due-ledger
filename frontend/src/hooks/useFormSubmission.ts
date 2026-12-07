@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { FieldValidationError } from '../services/FieldValidationError'
 import type { AlertMessage, FieldErrors, SubmitAction } from '../types/ui'
 
@@ -7,13 +7,6 @@ export function useFormSubmission() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [busy, setBusy] = useState('')
   const inFlight = useRef(new Set<string>())
-
-  useEffect(() => {
-    // Errors stay until the user closes them; only success messages fade out.
-    if (!alert || alert.kind === 'error') return
-    const timer = window.setTimeout(() => setAlert(null), 4500)
-    return () => window.clearTimeout(timer)
-  }, [alert])
 
   const submit: SubmitAction = useCallback(async (action, work, success) => {
     // `busy` holds one action at a time, so a second click is blocked here as well.
