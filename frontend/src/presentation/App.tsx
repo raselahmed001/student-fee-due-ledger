@@ -62,11 +62,6 @@ function App({ ledger }: { ledger: LedgerService }) {
     }
   }, [ledger, search])
 
-  // Also reloads branches and programs, which are missing if the server was down when the page opened.
-  const reloadAll = useCallback(async () => {
-    await Promise.all([refreshCatalog(), refreshStudents()])
-  }, [refreshCatalog, refreshStudents])
-
   const openStudent = useCallback(async (id: string) => {
     const request = ++latestStudentRequest.current
     setLoadingStudent(true)
@@ -80,6 +75,13 @@ function App({ ledger }: { ledger: LedgerService }) {
       if (request === latestStudentRequest.current) setLoadingStudent(false)
     }
   }, [ledger, showError])
+
+  // Also reloads branches and programs (missing if the server was down when the page opened) and the
+  // open account, which another cashier may have changed.
+  async function reloadAll() {
+    await Promise.all([refreshCatalog(), refreshStudents()])
+    if (selectedStudent) setSelectedStudent(await ledger.getStudent(selectedStudent.id))
+  }
 
   useEffect(() => {
     let active = true
@@ -213,7 +215,7 @@ function App({ ledger }: { ledger: LedgerService }) {
             />
           )}
 
-          {page === 'dues' && <DueReportPage key={activeBranch} ledger={ledger} branchId={activeBranch} />}
+          {page === 'dues' && <DueReportPage key={activeBranch} ledger={ledger} branchId={activeBranch} busy={busy} submit={submit} />}
 
           <footer>শিক্ষার্থী ফি ও বকেয়া খাতা <span>·</span> সময়: বাংলাদেশ</footer>
         </main>

@@ -1,12 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { DueReport } from '../domain/models'
 import type { LedgerService } from '../services/LedgerService'
+import type { SubmitAction } from '../types/ui'
 import { formatCount, formatMoney } from '../utils/formatters'
 
-export function DueReportPage({ ledger, branchId }: { ledger: LedgerService; branchId: string }) {
+export function DueReportPage({
+  ledger,
+  branchId,
+  busy,
+  submit,
+}: {
+  ledger: LedgerService
+  branchId: string
+  busy: string
+  submit: SubmitAction
+}) {
   const [report, setReport] = useState<DueReport | null>(null)
   const [error, setError] = useState('')
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!branchId) return
@@ -16,19 +26,22 @@ export function DueReportPage({ ledger, branchId }: { ledger: LedgerService; bra
       (reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : 'প্রতিবেদন লোড করা যায়নি।') },
     )
     return () => { active = false }
-  }, [ledger, branchId, attempt])
+  }, [ledger, branchId])
 
-  const reload = useCallback(() => {
-    setReport(null)
-    setError('')
-    setAttempt((current) => current + 1)
-  }, [])
+  function reload() {
+    void submit('dues', async () => {
+      setReport(await ledger.getDueReport(branchId))
+      setError('')
+    }, 'প্রতিবেদন হালনাগাদ হয়েছে।')
+  }
 
   return (
     <section className="panel collection-panel">
       <div className="panel-heading">
         <div><p className="eyebrow">শাখার হিসাব</p><h2>বকেয়া প্রতিবেদন</h2><p className="muted">এই শাখায় ভর্তি হওয়া শিক্ষার্থীদের বকেয়া, প্রশিক্ষণ কর্মসূচি অনুযায়ী।</p></div>
-        <button className="subtle-button" type="button" disabled={!branchId} onClick={reload}>হালনাগাদ করুন</button>
+        <button className="subtle-button" type="button" disabled={!branchId || busy === 'dues'} onClick={reload}>
+          {busy === 'dues' ? 'হালনাগাদ হচ্ছে…' : '↻ হালনাগাদ করুন'}
+        </button>
       </div>
       {!branchId && <p className="muted">উপরে একটি শাখা নির্বাচন করুন।</p>}
       {error && <p className="field-error" role="alert">{error}</p>}
