@@ -90,8 +90,8 @@ Open <http://localhost:5173>. Change `VITE_API_BASE_URL` in `frontend\.env.local
 From the repository root:
 
 ```powershell
-dotnet test StudentFeeLedger.slnx
-dotnet build StudentFeeLedger.slnx
+dotnet test StudentFeeLedger.sln
+dotnet build StudentFeeLedger.sln
 Set-Location frontend
 npm ci
 npm run build
@@ -104,7 +104,7 @@ Six further tests check behaviour against a real PostgreSQL server: parallel pay
 ```powershell
 docker compose up -d postgres
 $env:TEST_POSTGRES = "Host=localhost;Port=5432;Username=postgres;Password=postgres"
-dotnet test StudentFeeLedger.slnx
+dotnet test StudentFeeLedger.sln
 ``` To add or apply database migrations, use the included local EF tool:
 
 ```powershell

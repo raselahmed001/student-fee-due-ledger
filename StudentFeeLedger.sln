@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{F70FF44F-9586-48E6-A993-8E9D866C9425}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{03D6FCD6-FADA-4931-813F-728A3DCBB219}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentFeeLedger.Api", "backend\src\StudentFeeLedger.Api\StudentFeeLedger.Api.csproj", "{C446E3D8-E3BF-4111-A0EC-07B036906931}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentFeeLedger.Application", "backend\src\StudentFeeLedger.Application\StudentFeeLedger.Application.csproj", "{B6945F81-3B44-42B6-9889-F6DE7856D5EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentFeeLedger.Domain", "backend\src\StudentFeeLedger.Domain\StudentFeeLedger.Domain.csproj", "{597F0B56-6676-47C4-8994-9795CBFF8B44}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentFeeLedger.Infrastructure", "backend\src\StudentFeeLedger.Infrastructure\StudentFeeLedger.Infrastructure.csproj", "{F66F7FFA-A7BC-4882-9616-6E9A31A328DE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6A41ACC8-D899-44D4-8028-19C2B0884D0B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentFeeLedger.Tests", "backend\tests\StudentFeeLedger.Tests\StudentFeeLedger.Tests.csproj", "{BA18AE84-2D09-421F-89B3-CBA26DE5A00E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C446E3D8-E3BF-4111-A0EC-07B036906931}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C446E3D8-E3BF-4111-A0EC-07B036906931}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C446E3D8-E3BF-4111-A0EC-07B036906931}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C446E3D8-E3BF-4111-A0EC-07B036906931}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B6945F81-3B44-42B6-9889-F6DE7856D5EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6945F81-3B44-42B6-9889-F6DE7856D5EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6945F81-3B44-42B6-9889-F6DE7856D5EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6945F81-3B44-42B6-9889-F6DE7856D5EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{597F0B56-6676-47C4-8994-9795CBFF8B44}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{597F0B56-6676-47C4-8994-9795CBFF8B44}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{597F0B56-6676-47C4-8994-9795CBFF8B44}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{597F0B56-6676-47C4-8994-9795CBFF8B44}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F66F7FFA-A7BC-4882-9616-6E9A31A328DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F66F7FFA-A7BC-4882-9616-6E9A31A328DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F66F7FFA-A7BC-4882-9616-6E9A31A328DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F66F7FFA-A7BC-4882-9616-6E9A31A328DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BA18AE84-2D09-421F-89B3-CBA26DE5A00E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA18AE84-2D09-421F-89B3-CBA26DE5A00E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA18AE84-2D09-421F-89B3-CBA26DE5A00E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BA18AE84-2D09-421F-89B3-CBA26DE5A00E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{03D6FCD6-FADA-4931-813F-728A3DCBB219} = {F70FF44F-9586-48E6-A993-8E9D866C9425}
+		{C446E3D8-E3BF-4111-A0EC-07B036906931} = {03D6FCD6-FADA-4931-813F-728A3DCBB219}
+		{B6945F81-3B44-42B6-9889-F6DE7856D5EC} = {03D6FCD6-FADA-4931-813F-728A3DCBB219}
+		{597F0B56-6676-47C4-8994-9795CBFF8B44} = {03D6FCD6-FADA-4931-813F-728A3DCBB219}
+		{F66F7FFA-A7BC-4882-9616-6E9A31A328DE} = {03D6FCD6-FADA-4931-813F-728A3DCBB219}
+		{6A41ACC8-D899-44D4-8028-19C2B0884D0B} = {F70FF44F-9586-48E6-A993-8E9D866C9425}
+		{BA18AE84-2D09-421F-89B3-CBA26DE5A00E} = {6A41ACC8-D899-44D4-8028-19C2B0884D0B}
+	EndGlobalSection
+EndGlobal
