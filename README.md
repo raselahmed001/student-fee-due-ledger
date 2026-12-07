@@ -111,6 +111,25 @@ dotnet tool restore
 dotnet ef migrations add MigrationName --project backend\src\StudentFeeLedger.Infrastructure --startup-project backend\src\StudentFeeLedger.Api --output-dir Persistence\Migrations
 ```
 
+## Load test
+
+[scripts/load-test.mjs](scripts/load-test.mjs) sends concurrent payments to a running API, then checks that no student paid more than their due and that receipt numbers have no gaps or duplicates. It needs Node 18+. It leaves test data behind and uses one of the 99 branch codes per run, so use a disposable database.
+
+```powershell
+docker compose up -d --build
+$env:PAYMENTS = "2000"; $env:CONCURRENCY = "300"
+node scriptsload-test.mjs
+```
+
+Results from 7 December 2026 on a laptop (Intel i5-6300U, 4 logical processors, 16 GB), with Release API builds on the host and PostgreSQL 16 and Redis 7 in Docker. All instances and the load generator shared that machine. 2,000 payments, 300 in flight, 100 students, one branch; half the payments exceed the due by design.
+
+| API instances | Accepted (201) | Refused (422) | Other | Requests/s | p50 | p95 | p99 |
+|---|---|---|---|---|---|---|---|
+| 1 | 1000 | 1000 | 0 | 80 | 3.8 s | 8.1 s | 10.2 s |
+| 2 | 1000 | 1000 | 0 | 79 | 3.0 s | 8.9 s | 12.5 s |
+
+Both runs passed the ledger checks. A second instance did not raise throughput: payments at one branch are serialized on the branch row to keep receipt numbers gapless, and everything shared one machine. The high latencies are queueing time with 300 requests in flight.
+
 ## Main screens
 
 - **Setup:** create branches and programs with courses; change a course's current fee.
