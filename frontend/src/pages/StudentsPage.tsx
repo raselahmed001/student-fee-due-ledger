@@ -66,7 +66,7 @@ export function StudentsPage({
             </tbody>
           </table>
         </div>
-        <button className="subtle-button" type="button" onClick={() => void onRefreshStudents()}>তালিকা হালনাগাদ করুন</button>
+        <button className="subtle-button" type="button" onClick={() => void submit('refresh', onRefreshStudents)}>তালিকা হালনাগাদ করুন</button>
       </div>
       <div className="detail-column">
         {loadingStudent && <div className="panel empty-state">শিক্ষার্থীর হিসাব লোড হচ্ছে…</div>}
