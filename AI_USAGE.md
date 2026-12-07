@@ -2,7 +2,7 @@
 
 - **Tool:** Copilot SDK in VS Code, used to scaffold and implement the .NET API, React screens, documentation, and focused tests.
 - **Review:** Build and test runs caught a TypeScript type-only import issue; it was corrected. The ledger rules were checked against the brief, especially half-up discount rounding, course discount totals, receipt formatting, and Dhaka-day boundaries.
-- **Second tool:** Claude Code, used later to review the code against the brief, run concurrency and failure checks, fix what they found, move the use cases from Infrastructure into the Application layer, write the branch due report, the PostgreSQL tests and the load test, check the UI in headless Chrome, and help with Git history and commits.
+- **Second tool:** Claude Code, used later to review the code against the brief, run concurrency and failure checks, fix what they found, move the use cases from Infrastructure into the Application layer, write the branch due report, the PostgreSQL tests, the mocked unit tests, the CI workflow and the load test, check the UI in headless Chrome, and help with Git history and commits.
 - **Where the AI-written code was wrong:** these were found by that review, mostly by running the API against temporary PostgreSQL and Redis containers:
   - Two API instances under 400 concurrent payments failed 272 of them with `too many clients`.
   - With Redis stopped, catalog reads returned `500`, and creating a branch saved it but still reported an error.

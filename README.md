@@ -99,6 +99,8 @@ npm run build
 
 The focused .NET tests cover half-up discount rounding, exact discount allocation across courses, receipt formatting/limits, Bangladesh-day UTC boundaries, and request validation. Those need no database.
 
+The payment use cases also have unit tests with a substituted store (NSubstitute). GitHub Actions ([ci.yml](.github/workflows/ci.yml)) runs all tests, including the PostgreSQL ones, and the frontend lint and build on every push.
+
 Six further tests check behaviour against a real PostgreSQL server: parallel payments against one due, gapless receipts when some payments fail, single reversal, reversal reporting day, fee snapshots, and the due report. They are skipped unless `TEST_POSTGRES` is set. Each run creates a temporary database and drops it afterwards:
 
 ```powershell
