@@ -14,6 +14,8 @@ export function StudentsPage({
   loadingStudent,
   onOpenStudent,
   onRefreshStudents,
+  onReload,
+  loadError,
   activeBranch,
   branches,
   busy,
@@ -28,6 +30,8 @@ export function StudentsPage({
   loadingStudent: boolean
   onOpenStudent: (id: string) => Promise<void>
   onRefreshStudents: () => Promise<void>
+  onReload: () => Promise<void>
+  loadError: string
   activeBranch: string
   branches: Branch[]
   busy: string
@@ -61,11 +65,11 @@ export function StudentsPage({
                   <td><span className={student.due > 0 ? 'due-pill' : 'paid-pill'}>{formatMoney(student.due)}</span></td>
                 </tr>
               ))}
-              {students.length === 0 && <tr><td colSpan={4} className="empty-cell">{search ? 'এই অনুসন্ধানে কোনো শিক্ষার্থী পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।'}</td></tr>}
+              {students.length === 0 && <tr><td colSpan={4} className={loadError ? 'empty-cell field-error' : 'empty-cell'}>{loadError || (search ? 'এই অনুসন্ধানে কোনো শিক্ষার্থী পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।')}</td></tr>}
             </tbody>
           </table>
         </div>
-        <button className="subtle-button" type="button" onClick={() => void submit('refresh', onRefreshStudents)}>তালিকা হালনাগাদ করুন</button>
+        <button className="subtle-button" type="button" onClick={() => void submit('refresh', onReload)}>তালিকা হালনাগাদ করুন</button>
       </div>
       <div className="detail-column">
         {loadingStudent && <div className="panel empty-state">শিক্ষার্থীর হিসাব লোড হচ্ছে…</div>}

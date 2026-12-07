@@ -30,6 +30,7 @@ function App({ ledger }: { ledger: LedgerService }) {
   const [search, setSearch] = useState('')
   const [selectedStudent, setSelectedStudent] = useState<StudentDetail | null>(null)
   const [loadingStudent, setLoadingStudent] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [collectionDate, setCollectionDate] = useState(todayInDhaka)
   const [collection, setCollection] = useState<Collection | null>(null)
   const { alert, busy, clearAlert, clearFormErrors, fieldErrors, setAlert, showError, submit } = useFormSubmission()
@@ -47,9 +48,24 @@ function App({ ledger }: { ledger: LedgerService }) {
 
   const refreshStudents = useCallback(async (query = search) => {
     const request = ++latestListRequest.current
-    const result = await ledger.getStudents(query.trim())
-    if (request === latestListRequest.current) setStudents(result)
+    try {
+      const result = await ledger.getStudents(query.trim())
+      if (request !== latestListRequest.current) return
+      setStudents(result)
+      setLoadError('')
+    } catch (error) {
+      if (request === latestListRequest.current) {
+        setStudents([])
+        setLoadError(error instanceof Error ? error.message : 'শিক্ষার্থীর তালিকা লোড করা যায়নি।')
+      }
+      throw error
+    }
   }, [ledger, search])
+
+  // Also reloads branches and programs, which are missing if the server was down when the page opened.
+  const reloadAll = useCallback(async () => {
+    await Promise.all([refreshCatalog(), refreshStudents()])
+  }, [refreshCatalog, refreshStudents])
 
   const openStudent = useCallback(async (id: string) => {
     const request = ++latestStudentRequest.current
@@ -69,18 +85,14 @@ function App({ ledger }: { ledger: LedgerService }) {
     let active = true
     async function loadInitialData() {
       try {
-        const [, initialStudents] = await Promise.all([
-          refreshCatalog(),
-          ledger.getStudents(),
-        ])
-        if (active) setStudents(initialStudents)
+        await refreshCatalog()
       } catch (error) {
         if (active) setAlert({ kind: 'error', message: error instanceof Error ? error.message : 'তথ্য লোড করা যায়নি।' })
       }
     }
     void loadInitialData()
     return () => { active = false }
-  }, [ledger, refreshCatalog, setAlert])
+  }, [refreshCatalog, setAlert])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -124,7 +136,7 @@ function App({ ledger }: { ledger: LedgerService }) {
         </div>
         <label className="branch-picker">
           <span>আপনার শাখা</span>
-          <select value={activeBranch} onChange={(event) => setActiveBranch(event.target.value)}>
+          <select value={activeBranch} onChange={(event) => { setActiveBranch(event.target.value); setCollection(null) }}>
             <option value="">শাখা নির্বাচন করুন</option>
             {branches.map((branch) => (
               <option key={branch.id} value={branch.id}>{branch.name} · {formatCount(branch.branchCode).padStart(2, '০')}</option>
@@ -182,6 +194,8 @@ function App({ ledger }: { ledger: LedgerService }) {
               loadingStudent={loadingStudent}
               onOpenStudent={openStudent}
               onRefreshStudents={refreshStudents}
+              onReload={reloadAll}
+              loadError={loadError}
               activeBranch={activeBranch}
               branches={branches}
               busy={busy}
@@ -192,7 +206,7 @@ function App({ ledger }: { ledger: LedgerService }) {
           {page === 'collections' && (
             <CollectionsPage
               date={collectionDate}
-              setDate={setCollectionDate}
+              setDate={(date) => { setCollectionDate(date); setCollection(null) }}
               collection={collection}
               busy={busy}
               onLoad={loadCollection}
