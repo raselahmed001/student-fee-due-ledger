@@ -1,4 +1,4 @@
-export type PageId = 'students' | 'enrollment' | 'setup' | 'collections'
+export type PageId = 'students' | 'enrollment' | 'setup' | 'collections' | 'dues'
 export type FieldErrors = Record<string, string>
 export type AlertMessage = { kind: 'error' | 'success'; message: string }
 

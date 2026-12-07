@@ -15,5 +15,6 @@ public interface ILedgerService
     Task<PaymentResponse> CreatePaymentAsync(Guid studentId, CreatePaymentRequest request, CancellationToken ct);
     Task<PaymentReversalResponse> ReversePaymentAsync(Guid paymentId, ReversePaymentRequest request, CancellationToken ct);
     Task<CollectionResponse> GetCollectionAsync(Guid branchId, DateOnly date, CancellationToken ct);
+    Task<DueReportResponse> GetDueReportAsync(Guid branchId, CancellationToken cancellationToken);
     Task<bool> CanConnectAsync(CancellationToken ct);
 }

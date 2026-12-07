@@ -10,6 +10,7 @@ import type { LedgerService } from '../services/LedgerService'
 import { useFormSubmission } from '../hooks/useFormSubmission'
 import type { PageId } from '../types/ui'
 import { CollectionsPage } from '../pages/CollectionsPage'
+import { DueReportPage } from '../pages/DueReportPage'
 import { EnrollmentPage } from '../pages/EnrollmentPage'
 import { SetupPage } from '../pages/SetupPage'
 import { StudentsPage } from '../pages/StudentsPage'
@@ -122,7 +123,7 @@ function App({ ledger }: { ledger: LedgerService }) {
           <span><strong>শিক্ষার্থী হিসাবখাতা</strong><small>ফি ও বকেয়া ব্যবস্থাপনা</small></span>
         </div>
         <label className="branch-picker">
-          <span>টাকা আদায়ের শাখা</span>
+          <span>আপনার শাখা</span>
           <select value={activeBranch} onChange={(event) => setActiveBranch(event.target.value)}>
             <option value="">শাখা নির্বাচন করুন</option>
             {branches.map((branch) => (
@@ -197,6 +198,8 @@ function App({ ledger }: { ledger: LedgerService }) {
               onLoad={loadCollection}
             />
           )}
+
+          {page === 'dues' && <DueReportPage key={activeBranch} ledger={ledger} branchId={activeBranch} />}
 
           <footer>শিক্ষার্থী ফি ও বকেয়া খাতা <span>·</span> সময়: বাংলাদেশ</footer>
         </main>

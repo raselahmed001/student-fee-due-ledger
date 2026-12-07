@@ -28,6 +28,15 @@ public sealed class BranchesController(ILedgerService ledger) : ControllerBase
         return Created($"/branches/{branch.Id}", branch);
     }
 
+    /// <summary>Returns the outstanding fees of students enrolled at a branch, by program.</summary>
+    [ProducesResponseType(typeof(DueReportResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [HttpGet("{branchId:guid}/due-report")]
+    public async Task<ActionResult<DueReportResponse>> GetDueReport(
+        Guid branchId,
+        CancellationToken cancellationToken) =>
+        Ok(await ledger.GetDueReportAsync(branchId, cancellationToken));
+
     /// <summary>Returns payment and reversal totals for a branch and date.</summary>
     [ProducesResponseType(typeof(CollectionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

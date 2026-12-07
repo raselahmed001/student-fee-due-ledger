@@ -5,6 +5,7 @@ const links: [PageId, string, string][] = [
   ['enrollment', 'নতুন ভর্তি', '＋'],
   ['setup', 'প্রাথমিক সেটআপ', '⚙'],
   ['collections', 'দৈনিক আদায়', '৳'],
+  ['dues', 'বকেয়া প্রতিবেদন', '▦'],
 ]
 
 export function Sidebar({

@@ -21,6 +21,11 @@
 - The UI ignores a repeated submission while the same action is still running. This does not cover a retry after a lost network response; idempotency keys would be needed for that.
 - A past `receivedAt` is accepted, as the brief only forbids future times. A back-dated payment therefore changes that earlier day's collection report.
 
+## Branch due report
+
+- `GET /branches/{branchId}/due-report` returns branch totals and one row per program, largest due first. "Enrolled at a branch" means the enrollment branch; payments those students made at other branches still reduce their due.
+- It reads from PostgreSQL in a single query and is not cached, so it is never stale. Totals are 64-bit because they add many accounts. Production would aggregate in the database instead of loading one row per student.
+
 ## Cache and deployment
 
 - Redis caches only the read-only branch/program catalog for two minutes. These lists are small and read frequently, while balances, due checks, payments, reversals, and reports always come from PostgreSQL. Catalog writes invalidate the relevant key after the PostgreSQL commit. Redis is optional at runtime: a failed read falls back to PostgreSQL, and a failed write or invalidation is logged without failing the request. A concurrent cache miss during a catalog write, or an invalidation lost during a Redis outage, can leave the previous view cached; the two-minute TTL bounds that window.

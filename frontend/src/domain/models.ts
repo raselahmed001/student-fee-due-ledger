@@ -45,6 +45,21 @@ export type Collection = {
     reason: string | null
   }[]
 }
+export type DueReport = {
+  branchName: string
+  studentCount: number
+  totalPayable: number
+  totalPaid: number
+  totalDue: number
+  programs: {
+    programId: string
+    programName: string
+    studentCount: number
+    totalPayable: number
+    totalPaid: number
+    totalDue: number
+  }[]
+}
 export type CourseDraft = { name: string; fee: string }
 
 export type EnrollmentInput = {

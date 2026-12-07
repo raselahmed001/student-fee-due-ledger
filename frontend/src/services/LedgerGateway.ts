@@ -1,6 +1,7 @@
 import type {
   Branch,
   Collection,
+  DueReport,
   EnrollmentInput,
   PaymentInput,
   Program,
@@ -19,5 +20,6 @@ export interface LedgerGateway {
   getStudent(studentId: string): Promise<StudentDetail>
   createPayment(studentId: string, input: PaymentInput): Promise<void>
   reversePayment(paymentId: string, reason: string): Promise<void>
+  getDueReport(branchId: string): Promise<DueReport>
   getCollection(branchId: string, date: string): Promise<Collection>
 }

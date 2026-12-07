@@ -109,6 +109,7 @@ dotnet ef migrations add MigrationName --project backend\src\StudentFeeLedger.In
 - **Admission:** select a branch, program, one or more courses, and a discount; inspect the saved course-wise fee snapshot.
 - **Student list/details:** search by name or mobile, see payable/paid/due, take payments, and reverse a payment with a required reason.
 - **Daily collection:** select the cashier branch and Bangladesh date to see payment and reversal entries and the net collection.
+- **Due report:** payable, paid and due of the students enrolled at the selected branch, by program.
 
 All dates shown by the UI use `Asia/Dhaka`. A cashier selects the collecting branch in the header; the enrollment branch is saved separately.
 
@@ -124,6 +125,7 @@ All dates shown by the UI use `Asia/Dhaka`. A cashier selects the collecting bra
 | POST | `/students/{studentId}/payments` | Record a payment and return its receipt |
 | POST | `/payments/{paymentId}/reversal` | Append a reversal with a reason |
 | GET | `/branches/{branchId}/collections?date=YYYY-MM-DD` | Daily branch report in `Asia/Dhaka` |
+| GET | `/branches/{branchId}/due-report` | Outstanding fees of students enrolled at the branch, by program |
 
 Request validation runs on the server in the Application layer; forms use `noValidate` so browser-native validation does not prevent server field errors from appearing below the relevant inputs. Invalid names, course lists, missing or negative fees, discounts, payment amounts/times, and reversal reasons return a validation problem response.
 

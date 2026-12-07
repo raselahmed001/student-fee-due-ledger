@@ -1,6 +1,7 @@
 import type {
   Branch,
   Collection,
+  DueReport,
   EnrollmentInput,
   PaymentInput,
   Program,
@@ -50,6 +51,10 @@ export class LedgerService {
 
   reversePayment(paymentId: string, reason: string): Promise<void> {
     return this.gateway.reversePayment(paymentId, reason)
+  }
+
+  getDueReport(branchId: string): Promise<DueReport> {
+    return this.gateway.getDueReport(branchId)
   }
 
   getCollection(branchId: string, date: string): Promise<Collection> {

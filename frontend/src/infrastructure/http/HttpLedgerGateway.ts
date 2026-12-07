@@ -1,6 +1,7 @@
 import type {
   Branch,
   Collection,
+  DueReport,
   EnrollmentInput,
   PaymentInput,
   Program,
@@ -49,6 +50,10 @@ export class HttpLedgerGateway implements LedgerGateway {
 
   async reversePayment(paymentId: string, reason: string): Promise<void> {
     await apiRequest(`/payments/${paymentId}/reversal`, { method: 'POST', body: JSON.stringify({ reason }) })
+  }
+
+  getDueReport(branchId: string): Promise<DueReport> {
+    return apiRequest(`/branches/${branchId}/due-report`)
   }
 
   getCollection(branchId: string, date: string): Promise<Collection> {

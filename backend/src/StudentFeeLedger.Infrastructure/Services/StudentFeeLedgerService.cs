@@ -391,6 +391,54 @@ public sealed class StudentFeeLedgerService(
             entries);
     }
 
+    public async Task<DueReportResponse> GetDueReportAsync(Guid branchId, CancellationToken ct)
+    {
+        var branch = await db.Branches.AsNoTracking().SingleOrDefaultAsync(x => x.Id == branchId, ct);
+        if (branch is null)
+        {
+            throw new LedgerException(404, "শাখাটি পাওয়া যায়নি।");
+        }
+
+        // One query, so payable and paid come from the same database snapshot.
+        var students = await (
+            from student in db.Students.AsNoTracking()
+            join program in db.Programs.AsNoTracking() on student.ProgramId equals program.Id
+            where student.BranchId == branchId
+            select new
+            {
+                student.ProgramId,
+                ProgramName = program.Name,
+                student.TotalPayable,
+                Paid = db.Payments
+                    .Where(payment => payment.StudentId == student.Id &&
+                                      !db.Reversals.Any(reversal => reversal.PaymentId == payment.Id))
+                    .Sum(payment => (int?)payment.Amount) ?? 0
+            })
+            .ToListAsync(ct);
+
+        var programs = students
+            .GroupBy(x => new { x.ProgramId, x.ProgramName })
+            .Select(group =>
+            {
+                var payable = group.Sum(x => (long)x.TotalPayable);
+                var paid = group.Sum(x => (long)x.Paid);
+                return new ProgramDue(
+                    group.Key.ProgramId, group.Key.ProgramName, group.Count(), payable, paid, payable - paid);
+            })
+            .OrderByDescending(x => x.TotalDue)
+            .ThenBy(x => x.ProgramName)
+            .ToList();
+
+        return new DueReportResponse(
+            branch.Id,
+            branch.Name,
+            students.Count,
+            programs.Sum(x => x.TotalPayable),
+            programs.Sum(x => x.TotalPaid),
+            programs.Sum(x => x.TotalDue),
+            programs);
+    }
+
     public Task<bool> CanConnectAsync(CancellationToken ct) => db.Database.CanConnectAsync(ct);
 
     private IQueryable<Payment> ActivePaymentsForStudent(Guid studentId) =>
