@@ -107,7 +107,9 @@ Six further tests check behaviour against a real PostgreSQL server: parallel pay
 docker compose up -d postgres
 $env:TEST_POSTGRES = "Host=localhost;Port=5432;Username=postgres;Password=postgres"
 dotnet test StudentFeeLedger.sln
-``` To add or apply database migrations, use the included local EF tool:
+```
+
+To add or apply database migrations, use the included local EF tool:
 
 ```powershell
 dotnet tool restore
@@ -121,7 +123,7 @@ dotnet ef migrations add MigrationName --project backend\src\StudentFeeLedger.In
 ```powershell
 docker compose up -d --build
 $env:PAYMENTS = "2000"; $env:CONCURRENCY = "300"
-node scriptsload-test.mjs
+node scripts\load-test.mjs
 ```
 
 Results from 7 December 2026 on a laptop (Intel i5-6300U, 4 logical processors, 16 GB), with Release API builds on the host and PostgreSQL 16 and Redis 7 in Docker. All instances and the load generator shared that machine. 2,000 payments, 300 in flight, 100 students, one branch; half the payments exceed the due by design.
